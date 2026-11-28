@@ -82,7 +82,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
         trayMenu.Items.Add("Open log", null, (_, _) => OpenFile(Log.FilePath));
 
         var startWithWindowsItem = new ToolStripMenuItem("Start with Windows") { Checked = StartupRegistration.IsEnabled, CheckOnClick = true };
-        startWithWindowsItem.CheckedChanged += (_, _) => StartupRegistration.SetEnabled(startWithWindowsItem.Checked);
+        // Click rather than CheckedChanged, so only the user clicking it changes the registry, never code setting the tick.
+        startWithWindowsItem.Click += (_, _) => StartupRegistration.SetEnabled(startWithWindowsItem.Checked);
         trayMenu.Items.Add(startWithWindowsItem);
 
         trayMenu.Items.Add(new ToolStripSeparator());
@@ -153,8 +154,12 @@ internal sealed class TrayApplicationContext : ApplicationContext
         var switcher = inputSwitcher;
         byte? currentInputValue = await Task.Run(switcher.ReadCurrentInput);
 
-        foreach (var inputItem in trayMenu.Items.OfType<ToolStripMenuItem>())
-            inputItem.Checked = inputItem.Tag is InputSourceSetting input && input.VcpValue == currentInputValue;
+        // Only touch the input items; the same menu holds the "Start with Windows" toggle, whose tick isn't ours to clear.
+        foreach (var menuItem in trayMenu.Items.OfType<ToolStripMenuItem>())
+        {
+            if (menuItem.Tag is InputSourceSetting input)
+                menuItem.Checked = input.VcpValue == currentInputValue;
+        }
     }
 
     private void ShowWarning(string message)
