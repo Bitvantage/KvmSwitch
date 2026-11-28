@@ -107,7 +107,7 @@ internal sealed class AppSettings
     }
 
     public string DescribeInputValue(byte vcpValue) =>
-        Inputs.FirstOrDefault(input => input.VcpValue == vcpValue)?.Name ?? $"unknown input 0x{vcpValue:X2}";
+        Inputs.FirstOrDefault(input => input.VcpValue == vcpValue)?.Name ?? MonitorDiscovery.StandardInputName(vcpValue);
 
     public void Save()
     {
